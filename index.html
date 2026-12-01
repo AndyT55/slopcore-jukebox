@@ -2096,13 +2096,17 @@
       // clipboard instead. The page plays the data-saver copy
       // even for over-limit originals, which already default
       // to it. (Share pages added Nov 26, 2026.)
+      // Share sends ONLY the link (Dec 1, 2026 fix): passing
+      // title + text as well made some Android apps glue the
+      // title onto the front of the address, breaking the link.
+      // The share page's own og:title / og:image still supply
+      // the title and picture in previews.
       var SHARE_BASE = "https://andyt55.github.io/slopcore-jukebox/share/";
       function sharePageUrl(num) { return SHARE_BASE + num + ".html"; }
       function shareTrack(track, num) {
         var url = sharePageUrl(num);
-        var text = track.title + " \u2014 by " + baseCreator(track);
         if (window.navigator && window.navigator.share) {
-          window.navigator.share({ title: track.title, text: text, url: url })
+          window.navigator.share({ url: url })
             .catch(function () { /* the user closed the sheet - nothing to do */ });
         } else if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
           window.navigator.clipboard.writeText(url).catch(function () {});
