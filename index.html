@@ -2294,6 +2294,13 @@
             offset += sticky.getBoundingClientRect().height || 0;
           }
           var top = row.getBoundingClientRect().top + (window.scrollY || 0) - offset;
+          // This scroll is the player moving the list to the new
+          // song, not the visitor browsing down the list — it must
+          // not collapse the player to the mini-bar (updateMini
+          // below). The guard lasts 1.5s: long enough for the
+          // smooth scroll to settle, short enough that a real
+          // downward scroll right after still collapses as usual.
+          miniIgnoreUntil = Date.now() + 1500;
           window.scrollTo({ top: top, behavior: "smooth" });
         } catch (e) { /* scrolling is a nicety — never break playback */ }
       }
@@ -2754,6 +2761,7 @@
       var miniDy = 0;
       var miniTicking = false;
       var miniGuardCycles = 0;
+      var miniIgnoreUntil = 0; // while Date.now() is before this, a scroll is the player's own scroll-to-playing, not browsing — never collapse on it
       function syncMiniPlay() {
         var el = mediaEl();
         var isPlaying = !el.paused && !el.ended;
@@ -2805,6 +2813,9 @@
         if (stage.classList.contains("fs")) { setMini(false); return; }
         if (miniOn) {
           if (!filterQuery && y <= 30) setMini(false);
+        } else if (Date.now() < miniIgnoreUntil) {
+          // Scroll-to-playing moving the list to the new song:
+          // not a browse gesture, never collapse on it.
         } else if (dy > 6 && y > 140) {
           setMini(true);
         }
