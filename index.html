@@ -548,75 +548,6 @@
         font-family: "IBM Plex Mono", ui-monospace, monospace;
       }
 
-      /* ---------- Three-dot menu beside the volume slider ----------
-         Secondary settings (Shuffle, Lock, Data saver, Audio only,
-         list order, Manual) live in a small dropdown tucked right
-         beside the volume slider, so the transport row stays simple:
-         Previous, Next, volume, three dots, fullscreen. The panel
-         drops down over the search bar / playlist. The player card
-         normally clips its contents (overflow: hidden for the
-         rounded corners), so while the menu is open the card lets
-         the panel spill out; the stage keeps the top corners
-         rounded itself. */
-      .player.menu-open { overflow: visible; }
-      .stage:not(.fs) { border-radius: var(--radius) var(--radius) 0 0; }
-      .more-wrap { position: relative; flex: none; display: inline-flex; }
-      .more-menu {
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 0;
-        z-index: 60;
-        width: 242px;
-        max-width: calc(100vw - 32px);
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        box-shadow: var(--shadow);
-        padding: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .more-menu[hidden] { display: none; }
-      /* Every moved control becomes a full-width menu row with a
-         readable label; on/off state styling (.on, aria-pressed)
-         is unchanged from the transport row. */
-      .more-menu .cbtn,
-      .more-menu .mode-pill,
-      .more-menu .manual-show {
-        width: 100%;
-        height: auto;
-        min-height: 44px;
-        border-radius: 10px;
-        justify-content: flex-start;
-        text-align: left;
-        padding: 10px 12px;
-        margin: 0;
-        font-size: 14px;
-        gap: 10px;
-      }
-      .more-menu .cbtn svg { flex: none; }
-      .more-menu .menu-label { font-weight: 600; }
-      /* The shuffle on/off word rides inside its menu row (the
-         phone rule that hides it in the transport row must not
-         hide it here — this is where the state is read). */
-      .more-menu .shuffle-state { display: inline; margin-left: auto; }
-      /* Lock stays phones-only, even inside the menu. */
-      .more-menu .lock-btn { display: none; }
-      @media (max-width: 520px) {
-        .more-menu .lock-btn { display: flex; }
-      }
-      /* Keep the simple row on one line on phones: slightly
-         smaller buttons and a shorter volume slider. */
-      @media (max-width: 560px) {
-        .controls { gap: 4px; }
-        .controls .cbtn { width: 40px; height: 40px; }
-        .vol { gap: 4px; }
-        .vol svg { width: 18px; height: 18px; }
-        .vol input[type="range"] { width: 64px; }
-        .vol-pct { min-width: 30px; }
-      }
-
       /* ---------- Track list ---------- */
       .section-head {
         display: flex;
@@ -1142,30 +1073,22 @@
               <input id="volSlider" type="range" min="0" max="100" value="50" step="1" aria-label="Volume">
               <span class="vol-pct" id="volPct">50%</span>
             </span>
-            <span class="more-wrap">
-              <button class="cbtn" id="moreBtn" type="button" aria-label="More settings" title="More settings" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
-              </button>
-              <div class="more-menu" id="moreMenu" role="group" aria-label="More settings" hidden>
+            <span class="spacer"></span>
+            <span class="shuffle-state" id="shuffleState">Shuffle off</span>
             <button class="cbtn" id="shuffleBtn" aria-label="Shuffle" title="Shuffle" aria-pressed="false">
               <svg viewBox="0 0 24 24"><path d="M10.6 9.3 7.2 6H3v-2h4.2c.5 0 1 .2 1.3.5L12 8l3.5-3.5c.3-.3.8-.5 1.3-.5H21v4h-2V6h-2.2l-3.4 3.3 3.4 3.4L20 16h1v-2h4v6h-4v-2h-4.2c-.5 0-1-.2-1.3-.5L12 14l-1.8 1.8-1.4-1.4L10.6 12.6c.5-.5.5-1.2 0-1.7l-.1-.1c.5-.4.5-1 0-1.5zM7.2 18H3v-2h4.2l2-2 1.4 1.4-2 2c-.4.4-.9.6-1.4.6z" transform="scale(0.92) translate(1,1)"/></svg>
-                          <span class="menu-label">Shuffle</span>
-              <span class="shuffle-state" id="shuffleState">Shuffle off</span>
+            </button>
+            <button class="cbtn" id="cssFsBtn" type="button" aria-label="Stretch the video across this page (in-page fullscreen)" title="Fullscreen — stretch the video across this page" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
             </button>
             <button class="cbtn lock-btn" id="lockBtn" type="button" aria-label="Lock the screen" title="Lock the screen">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                          <span class="menu-label">Lock screen</span>
             </button>
             <button class="mode-pill" id="dataSaverBtn" type="button" aria-pressed="false" title="Play the smaller copies — uses less mobile data">Data saver</button>
             <button class="mode-pill" id="audioOnlyBtn" type="button" aria-pressed="false" title="Play just the audio — no video at all, uses the least data">Audio only</button>
             <button class="mode-pill" id="sortBtn" type="button" aria-pressed="false" title="Switch between newest first and oldest first">Oldest first</button>
+          </div>
           <button class="manual-show" id="manualShow" type="button" aria-expanded="false" aria-controls="manual">Manual</button>
-              </div>
-            </span>
-            <span class="spacer"></span>
-            <button class="cbtn" id="cssFsBtn" type="button" aria-label="Stretch the video across this page (in-page fullscreen)" title="Fullscreen — stretch the video across this page" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            </button>
         </div>
         <div class="mini-bar" id="miniBar">
           <span class="mini-title" id="miniTitle">Nothing yet — pick a song</span>
@@ -1215,7 +1138,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
           </button>
           <h3 id="manualTitle">Manual</h3>
-            <p class="fs-tip">The three-dot button beside the volume slider holds Shuffle, Lock (on phones), Data saver, Audio only, the list order, and this Manual.</p>
             <p class="fs-tip">Dark or light: tap the moon / sun button in the top-right corner of the page to switch between dark and light mode. The page remembers your choice for next time.</p>
             <p class="fs-tip">Data saver plays the smaller copies of each video, for mobile data. Audio only plays just the sound — no video at all — which uses the least data. Both remember your choice on this device.</p>
             <p class="fs-tip">Newest first / Oldest first flips the list so the newest songs sit on top, or back to the oldest first. It remembers your choice on this device, and each song keeps its number either way.</p>
@@ -2937,7 +2859,6 @@
         if (on && stage.classList.contains("fs")) return;
         if (on && isNativeFullscreen()) return;
         miniOn = on;
-        if (on && typeof closeMoreMenu === "function") closeMoreMenu();
         playerEl.classList.toggle("mini", on);
         // Ignore scroll triggers for the next few evaluations
         // after a toggle: the height change itself can nudge the
@@ -3033,53 +2954,6 @@
       manualShowBtn.addEventListener("click", function () {
         setManualHidden(!manualEl.hidden);
       });
-
-      /* ---------------- Three-dot menu beside the volume slider ----------------
-         Holds the secondary settings moved out of the transport row
-         (Shuffle, Lock, Data saver, Audio only, list order, Manual —
-         the same elements, so every existing listener and state
-         style keeps working). Opens/closes on the three-dot button;
-         closes on an outside tap, on Escape, and after any item is
-         chosen. While open, the player card gets .menu-open so the
-         panel can drop down over the search bar and playlist
-         instead of being clipped by the card's rounded corners. */
-      var moreBtn = document.getElementById("moreBtn");
-      var moreMenu = document.getElementById("moreMenu");
-      var moreWrap = moreBtn ? moreBtn.parentNode : null;
-      function closeMoreMenu() {
-        if (!moreMenu || moreMenu.hidden) return;
-        moreMenu.hidden = true;
-        moreBtn.setAttribute("aria-expanded", "false");
-        if (typeof playerEl !== "undefined" && playerEl) playerEl.classList.remove("menu-open");
-      }
-      function openMoreMenu() {
-        if (!moreMenu) return;
-        moreMenu.hidden = false;
-        moreBtn.setAttribute("aria-expanded", "true");
-        if (typeof playerEl !== "undefined" && playerEl) playerEl.classList.add("menu-open");
-      }
-      if (moreBtn && moreMenu) {
-        moreBtn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          if (moreMenu.hidden) openMoreMenu(); else closeMoreMenu();
-        });
-        // Choosing any item closes the menu; the item's own
-        // listener (registered earlier) still runs as before.
-        moreMenu.addEventListener("click", function (ev) {
-          if (ev.target.closest && ev.target.closest("button")) closeMoreMenu();
-        });
-        document.addEventListener("click", function (ev) {
-          if (moreMenu.hidden) return;
-          if (moreWrap && moreWrap.contains(ev.target)) return;
-          closeMoreMenu();
-        });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && !moreMenu.hidden) {
-            closeMoreMenu();
-            moreBtn.focus();
-          }
-        });
-      }
 
       /* ---------------- Dark / light toggle ----------------
          The visitor's pick is stored in localStorage and applied
