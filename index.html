@@ -1653,7 +1653,7 @@
          pool is the films. Original plays first; Data saver
          swaps to the 720p copy. */
       var FILMS = [
-            { id: "jf_filmmaking-the-girl-in-the-lake", url: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20720p.mp4", dsUrl: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20720p.mp4", audioUrl: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20audio.m4a", title: "The Girl in the Lake", size: "1812.5 MB", favorite: false, thumb: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20thumb.jpg", creator: "JF_Filmmaking", poster: "JF_Filmmaking", desc: "The Girl in the Lake - a 23-minute AI short film by JF_Filmmaking, made with Seedance 2.5. First film in the Short films tab of Andy's Slopcore Jukebox.", post: "https://x.com/JF_Filmmaking/status/2133005113115775065", isNew: true, film: true, sharePage: "film-1" }
+            { id: "jf_filmmaking-the-girl-in-the-lake", url: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake.mp4", dsUrl: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20720p.mp4", audioUrl: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20audio.m4a", title: "The Girl in the Lake", size: "1812.5 MB", favorite: false, thumb: "https://pub-f8d66c03de624d09aec5f42813b7a0f3.r2.dev/jf_filmmaking-the-girl-in-the-lake%20thumb.jpg", creator: "JF_Filmmaking", poster: "JF_Filmmaking", desc: "The Girl in the Lake - a 23-minute AI short film by JF_Filmmaking, made with Seedance 2.5. First film in the Short films tab of Andy's Slopcore Jukebox.", post: "https://x.com/JF_Filmmaking/status/2133005113115775065", isNew: true, film: true, sharePage: "film-1" }
       ];
 
       var MUTED_KEY = "slopcore-jukebox-muted-v1";
@@ -3026,6 +3026,17 @@
         // scrolling back up reverses it smoothly. The mini-bar
         // state (controls off, tap to expand) engages at the end
         // of the range; at the top everything is fully expanded.
+        // Short-list guard (Andy, Dec 16 2026, phone): when a search
+        // leaves only a short list, the page cannot scroll the full
+        // 140 -> 700px, so the controls would hang half-slid. If the
+        // page cannot scroll that far, skip the slide entirely and
+        // leave the controls open. Long lists are unaffected.
+        var maxScrollY = Math.max(0,
+          document.documentElement.scrollHeight - window.innerHeight);
+        if (maxScrollY < 700) {
+          if (miniOn) setMini(false); else setCollapse(0);
+          return;
+        }
         var p = (y - 140) / 560;
         if (filterQuery && y <= 30 && collapseP >= 1) p = 1; // filtered list stays mini at top, as before
         p = Math.max(0, Math.min(1, p));
